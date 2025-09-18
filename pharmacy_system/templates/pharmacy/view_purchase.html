@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Purchase Details - Pharmacy Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-truck me-2"></i>Purchase #{{ purchase.id }}</h2>
+    <div>        
+        <a href="{% url 'purchase_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Back to Purchases
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Purchase Details -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle me-2"></i>Purchase Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Purchase ID:</strong></td>
+                                <td>#{{ purchase.id }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Purchase Date:</strong></td>
+                                <td>{{ purchase.purchase_date|date:"F d, Y" }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Created By:</strong></td>
+                                <td>{{ purchase.created_by.username }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Status:</strong></td>
+                                <td><span class="badge bg-success">Completed</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Supplier:</strong></td>
+                                <td>{{ purchase.supplier.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Contact Person:</strong></td>
+                                <td>{{ purchase.supplier.contact_person }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Phone:</strong></td>
+                                <td>{{ purchase.supplier.phone }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ purchase.supplier.email|default:"-" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Purchase Items -->
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-list me-2"></i>Purchase Items</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Generic Name</th>
+                                <th>Unit Price</th>
+                                <th>Quantity</th>
+                                <th>Total Price</th>
+                                <th>Expiry Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in purchase.items.all %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.medicine.name }}</strong><br>
+                                    <small class="text-muted">{{ item.medicine.category }}</small>
+                                </td>
+                                <td>{{ item.medicine.generic_name }}</td>
+                                <td>Rs. {{ item.unit_price }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td><strong>Rs. {{ item.total_price }}</strong></td>
+                                <td>
+                                    {% if item.medicine.expiry_date %}
+                                        {{ item.medicine.expiry_date|date:"M d, Y" }}
+                                    {% else %}
+                                        <span class="text-muted">Not specified</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-active">
+                                <th colspan="4">Total Amount</th>
+                                <th>Rs. {{ purchase.total_amount }}</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Supplier Information -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <h6><i class="fas fa-building me-2"></i>Supplier Details</h6>
+            </div>
+            <div class="card-body">
+                <h6>{{ purchase.supplier.name }}</h6>
+                <p class="text-muted mb-2">{{ purchase.supplier.address }}</p>
+                <div class="mb-2">
+                    <i class="fas fa-user me-2"></i>{{ purchase.supplier.contact_person }}
+                </div>
+                <div class="mb-2">
+                    <i class="fas fa-phone me-2"></i>{{ purchase.supplier.phone }}
+                </div>
+                {% if purchase.supplier.email %}
+                <div class="mb-2">
+                    <i class="fas fa-envelope me-2"></i>{{ purchase.supplier.email }}
+                </div>
+                {% endif %}
+                
+                <div class="text-center mt-3">
+                    <a href="{% url 'edit_supplier' purchase.supplier.pk %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-edit me-1"></i>Edit Supplier
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

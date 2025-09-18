@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}New Purchase - Pharmacy Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-truck me-2"></i>New Purchase</h2>
+    <a href="{% url 'purchase_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Purchases
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" id="purchaseForm">
+            {% csrf_token %}
+            
+            <!-- Supplier Information -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Supplier *</label>
+                    <select name="supplier" class="form-control" required>
+                        <option value="">Select Supplier</option>
+                        {% for supplier in suppliers %}
+                            <option value="{{ supplier.id }}">{{ supplier.name }} - {{ supplier.contact_person }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Purchase Date</label>
+                    <input type="date" name="purchase_date" class="form-control" value="{{ today }}" required>
+                </div>
+            </div>
+
+            <!-- Purchase Items -->
+            <h5>Purchase Items</h5>
+            <div id="purchaseItems">
+                <div class="purchase-item row mb-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Medicine</label>
+                        <select name="medicine_id" class="form-control medicine-select" required>
+                            <option value="">Select Medicine</option>
+                            {% for medicine in medicines %}
+                                <option value="{{ medicine.id }}">{{ medicine.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Unit Price</label>
+                        <input type="number" name="unit_price" class="form-control unit-price-input" step="0.01" min="0" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="quantity" class="form-control quantity-input" min="1" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Total</label>
+                        <input type="text" class="form-control total-display" readonly>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="button" class="btn btn-danger w-100 remove-item">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="addItem" class="btn btn-outline-primary mb-3">
+                <i class="fas fa-plus me-2"></i>Add Item
+            </button>
+
+            <!-- Total -->
+            <div class="row">
+                <div class="col-md-8"></div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>Total Amount: Rs. <span id="grandTotal">0.00</span></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end mt-3">
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="fas fa-check me-2"></i>Record Purchase
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function updateTotals() {
+        let grandTotal = 0;
+        document.querySelectorAll('.purchase-item').forEach(function(item) {
+            const unitPrice = parseFloat(item.querySelector('.unit-price-input').value) || 0;
+            const quantity = parseFloat(item.querySelector('.quantity-input').value) || 0;
+            const totalDisplay = item.querySelector('.total-display');
+            
+            if (unitPrice > 0 && quantity > 0) {
+                const total = unitPrice * quantity;
+                totalDisplay.value = 'Rs. ' + total.toFixed(2);
+                grandTotal += total;
+            } else {
+                totalDisplay.value = '';
+            }
+        });
+        
+        document.getElementById('grandTotal').textContent = grandTotal.toFixed(2);
+    }
+
+    function addEventListeners(item) {
+        const unitPriceInput = item.querySelector('.unit-price-input');
+        const quantityInput = item.querySelector('.quantity-input');
+        const removeBtn = item.querySelector('.remove-item');
+
+        unitPriceInput.addEventListener('input', updateTotals);
+        quantityInput.addEventListener('input', updateTotals);
+        
+        removeBtn.addEventListener('click', function() {
+            if (document.querySelectorAll('.purchase-item').length > 1) {
+                item.remove();
+                updateTotals();
+            }
+        });
+    }
+
+    // Add event listeners to initial item
+    addEventListeners(document.querySelector('.purchase-item'));
+
+    // Add new item
+    document.getElementById('addItem').addEventListener('click', function() {
+        const template = document.querySelector('.purchase-item').cloneNode(true);
+        template.querySelector('.medicine-select').value = '';
+        template.querySelector('.unit-price-input').value = '';
+        template.querySelector('.quantity-input').value = '';
+        template.querySelector('.total-display').value = '';
+        
+        document.getElementById('purchaseItems').appendChild(template);
+        addEventListeners(template);
+        updateTotals();
+    });
+
+    updateTotals();
+});
+</script>
+{% endblock %}

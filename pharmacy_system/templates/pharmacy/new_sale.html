@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}New Sale - Pharmacy Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-shopping-cart me-2"></i>New Sale</h2>
+    <a href="{% url 'sale_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Sales
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" id="saleForm">
+            {% csrf_token %}
+            
+            <!-- Customer Information -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label class="form-label">Customer Name</label>
+                    <input type="text" name="customer_name" class="form-control" placeholder="Optional">
+                </div>
+            </div>
+
+            <!-- Sale Items -->
+            <h5>Sale Items</h5>
+            <div id="saleItems">
+                <div class="sale-item row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Medicine</label>
+                        <select name="medicine_id" class="form-control medicine-select" required>
+                            <option value="">Select Medicine</option>
+                            {% for medicine in medicines %}
+                                <option value="{{ medicine.id }}" data-price="{{ medicine.unit_price }}" data-stock="{{ medicine.quantity }}">
+                                    {{ medicine.name }} (Stock: {{ medicine.quantity }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Price</label>
+                        <input type="text" class="form-control price-display" readonly>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="quantity" class="form-control quantity-input" min="1" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Total</label>
+                        <input type="text" class="form-control total-display" readonly>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="button" class="btn btn-danger w-100 remove-item">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="addItem" class="btn btn-outline-primary mb-3">
+                <i class="fas fa-plus me-2"></i>Add Item
+            </button>
+
+            <!-- Total -->
+            <div class="row">
+                <div class="col-md-8"></div>
+                <div class="col-md-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>Total Amount: Rs. <span id="grandTotal">0.00</span></h5>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-end mt-3">
+                <button type="submit" class="btn btn-success btn-lg">
+                    <i class="fas fa-check me-2"></i>Complete Sale
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let itemCount = 1;
+
+    function updateTotals() {
+        let grandTotal = 0;
+        document.querySelectorAll('.sale-item').forEach(function(item) {
+            const select = item.querySelector('.medicine-select');
+            const quantity = parseFloat(item.querySelector('.quantity-input').value) || 0;
+            const priceDisplay = item.querySelector('.price-display');
+            const totalDisplay = item.querySelector('.total-display');
+            
+            if (select.value && quantity > 0) {
+                const price = parseFloat(select.options[select.selectedIndex].dataset.price) || 0;
+                const total = price * quantity;
+                priceDisplay.value = 'Rs. ' + price.toFixed(2);
+                totalDisplay.value = 'Rs. ' + total.toFixed(2);
+                grandTotal += total;
+            } else {
+                priceDisplay.value = '';
+                totalDisplay.value = '';
+            }
+        });
+        
+        document.getElementById('grandTotal').textContent = grandTotal.toFixed(2);
+    }
+
+    function addEventListeners(item) {
+        const select = item.querySelector('.medicine-select');
+        const quantityInput = item.querySelector('.quantity-input');
+        const removeBtn = item.querySelector('.remove-item');
+
+        select.addEventListener('change', updateTotals);
+        quantityInput.addEventListener('input', updateTotals);
+        
+        removeBtn.addEventListener('click', function() {
+            if (document.querySelectorAll('.sale-item').length > 1) {
+                item.remove();
+                updateTotals();
+            }
+        });
+    }
+
+    // Add event listeners to initial item
+    addEventListeners(document.querySelector('.sale-item'));
+
+    // Add new item
+    document.getElementById('addItem').addEventListener('click', function() {
+        const template = document.querySelector('.sale-item').cloneNode(true);
+        template.querySelector('.medicine-select').value = '';
+        template.querySelector('.quantity-input').value = '';
+        template.querySelector('.price-display').value = '';
+        template.querySelector('.total-display').value = '';
+        
+        document.getElementById('saleItems').appendChild(template);
+        addEventListeners(template);
+        updateTotals();
+    });
+
+    updateTotals();
+});
+</script>
+{% endblock %}

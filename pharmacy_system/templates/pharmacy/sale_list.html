@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales - Pharmacy Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-shopping-cart me-2"></i>Sales Management</h2>
+    <a href="{% url 'new_sale' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>New Sale
+    </a>
+</div>
+
+<!-- Sales Statistics -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-receipt fa-2x text-success mb-2"></i>
+                <h4>{{ sales.count }}</h4>
+                <p class="text-muted">Total Sales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-dollar-sign fa-2x text-primary mb-2"></i>
+                <h4>Rs. {{ todays_sales_total|floatformat:2 }}</h4>
+                <p class="text-muted">Today's Sales</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-calendar-day fa-2x text-info mb-2"></i>
+                <h4>Rs. {{ this_month_sales_total|floatformat:2 }}</h4>
+                <p class="text-muted">This Month</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sales Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3" action="{% url 'sale_list' %}">
+            <div class="col-md-3">
+                <label class="form-label">From Date</label>
+                <input type="date" name="start_date" class="form-control" value="{{ request.GET.start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">To Date</label>
+                <input type="date" name="end_date" class="form-control" value="{{ request.GET.end_date }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Customer</label>
+                <input type="text" name="customer" class="form-control" placeholder="Search by customer" value="{{ customer_name }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+
+                    <a href="{% url 'sale_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times"></i> Clear
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Sales Table -->
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-list me-2"></i>Sales History</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Sale ID</th>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total Amount</th>
+                        <th>Sold By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales %}
+                    <tr>
+                        <td><strong>#{{ sale.id }}</strong></td>
+                        <td>{{ sale.sale_date|date:"M d, Y" }}</td>
+                        <td>{{ sale.customer_name|default:"Walk-in Customer" }}</td>
+                        <td>{{ sale.items.count }} items</td>
+                        <td><strong>Rs. {{ sale.total_amount }}</strong></td>
+                        <td>{{ sale.created_by.username }}</td>
+                        <td>
+                            <a href="{% url 'view_sale' sale.pk %}" class="btn btn-sm btn-outline-primary" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">
+                            <i class="fas fa-shopping-cart fa-3x mb-3 d-block"></i>
+                            No sales found. <a href="{% url 'new_sale' %}">Create your first sale</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

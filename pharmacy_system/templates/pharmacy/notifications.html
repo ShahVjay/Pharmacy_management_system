@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Pharmacy Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-exclamation-triangle me-2"></i>Notifications</h2>
+</div>
+
+<!-- Expiry Statistics -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-center border-danger">
+            <div class="card-body">
+                <i class="fas fa-times-circle fa-2x text-danger mb-2"></i>
+                <h4 class="text-danger">{{ expired_count|default:0 }}</h4>
+                <p class="text-muted">Already Expired</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center border-info">
+            <div class="card-body">
+                <i class="fas fa-clock fa-2x text-info mb-2"></i>
+                <h4 class="text-info">{{ expiring_30_days_count|default:0 }}</h4>
+                <p class="text-muted">Expiring in 30 Days</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center border-success">
+            <div class="card-body">
+                <i class="fas fa-dollar-sign fa-2x text-success mb-2"></i>
+                <h4 class="text-success">Rs. {{ expired_value|add:expiring_valuee|default:0 }}</h4>
+                <p class="text-muted">Value at Risk</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Expired Medicines (Critical) -->
+<div class="card mb-4" id="expiredSection">
+    <div class="card-header bg-danger text-white">
+        <h5><i class="fas fa-times-circle me-2"></i>Already Expired - Immediate Action Required</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Generic Name</th>
+                        <th>Category</th>
+                        <th>Batch Number</th>
+                        <th>Expiry Date</th>
+                        <th>Days Expired</th>
+                        <th>Quantity</th>
+                        <th>Value Lost</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for med in expired_medicines %}
+                    <tr>
+                        <td>
+                            <strong>{{ med.name }}</strong><br>
+                        </td>
+                        <td>{{ med.generic_name }}</td>
+                        <td>{{ med.category }}</td>
+                        <td>{{ med.batch_number }}</td>
+                        <td>{{ med.expiry_date|date:"M d, Y" }}</td>
+                        <td><span class="text-danger">{{ med.days_expired }}</span></td>
+                        <td>{{ med.quantity }}</td>
+                        <td><span class="text-danger">Rs. {{ med.value_lost|floatformat:2 }}</span></td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-sm btn-outline-primary" onclick="markAsRead({{ med.id }}, this)" title="Mark as read">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center text-muted">No expired medicines found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Expiring Soon (Warning) -->
+<div class="card mb-4" id="expiringSoonSection">
+    <div class="card-header bg-warning text-dark">
+        <h5><i class="fas fa-exclamation-triangle me-2"></i>Expiring Within 30 Days - Action Needed</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Medicine Name</th>
+                        <th>Generic Name</th>
+                        <th>Category</th>
+                        <th>Batch Number</th>
+                        <th>Expiry Date</th>
+                        <th>Days Remaining</th>
+                        <th>Quantity</th>
+                        <th>Value</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for medd in expiring_30_days %}
+                    <tr>
+                        <td>
+                            <strong>{{ medd.name }}</strong><br>
+                        </td>
+                        <td>{{ medd.generic_name }}</td>
+                        <td>{{ medd.category }}</td>
+                        <td>{{ medd.batch_number }}</td>
+                        <td>{{ medd.expiry_date|date:"M d, Y" }}</td>
+                        <td><span class="text-danger">{{ medd.days_expired }}</span></td>
+                        <td>{{ medd.quantity }}</td>
+                        <td><span class="text-danger">Rs. {{ medd.value_lost }}</span></td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <button class="btn btn-sm btn-outline-primary" onclick="markAsRead({{ medd.id }}, this)" title="Mark as read">
+                                   <i class="fas fa-check"></i>
+                                </button>                              
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="10" class="text-center text-muted">No expired medicines found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+function markAsRead(medicineId, btn) {
+    fetch("{% url 'mark_as_read' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}",
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "medicine_id=" + medicineId
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove the row from the table
+            const row = btn.closest('tr');
+            if (row) row.remove();
+        } else {
+            alert("Failed to mark as read.");
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - Pharmacy Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-bar me-2"></i>Reports & Analytics</h2>
+</div>
+
+<!-- Sales Chart -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-chart-area me-2"></i>Sales VS Purchase Trend</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="salesChart" height="400"></canvas>
+    </div>
+</div>
+
+<!-- Top Selling Medicines -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5><i class="fas fa-chart-bar me-2"></i>Top 10 Best Selling Medicines</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="topMedicinesChart" height="400"></canvas>
+    </div>
+</div>
+
+<!-- pie chart -->
+<div class="col-md-12">
+    <div class="card">
+        <div class="card-header">
+            <h6><i class="fas fa-chart-pie me-2"></i>Value by Category</h6>
+        </div>
+        <div class="card-body">
+            <canvas id="categoryChart" height="400"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+// Initialize Charts
+document.addEventListener('DOMContentLoaded', function() {
+    // Sales vs Purchase Trend Chart
+    const salesCtx = document.getElementById('salesChart').getContext('2d');
+    new Chart(salesCtx, {
+        type: 'line',
+        data: {
+            labels: {{ sales_trend.labels|safe }},
+            datasets: [
+                {
+                    label: 'Sales (Rs)',
+                    data: {{ sales_trend.sales|safe }},
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                    tension: 0.1
+                },
+                {
+                    label: 'Purchase (Rs)',
+                    data: {{ sales_trend.purchase|safe }},
+                    borderColor: 'rgb(255, 99, 132)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    tension: 0.1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Top 10 Best Selling Medicines Bar Chart
+    const topMedicinesCtx = document.getElementById('topMedicinesChart').getContext('2d');
+    new Chart(topMedicinesCtx, {
+        type: 'bar',
+        data: {
+            labels: [
+                {% for med in top_medicines %}
+                    "{{ med.name }}"{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Total Quantity Sold',
+                data: [
+                    {% for med in top_medicines %}
+                        {{ med.sold|default:0 }}{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ],
+                backgroundColor: [
+                    '#36A2EB', '#FF6384', '#FFCE56', '#4BC0C0', '#9966FF',
+                    '#FF9F40', '#8BC34A', '#E91E63', '#00BCD4', '#795548'
+                ],
+                borderColor: '#333',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+    // Category Pie Chart
+    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ category_labels|safe }},
+            datasets: [{
+                data: {{ category_data|safe }},
+                backgroundColor: [
+                    '#36A2EB', '#FF6384', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+});
+</script>
+{% endblock %}

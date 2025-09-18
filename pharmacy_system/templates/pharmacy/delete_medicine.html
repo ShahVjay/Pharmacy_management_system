@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Medicine - Pharmacy Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <form method="post" id="deleteForm">
+                {% csrf_token %}
+                       
+                    <div class="card-header bg-danger text-white">
+                        <h5><i class="fas fa-exclamation-triangle me-2"></i>Confirm Deletion</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-pills fa-4x text-danger mb-3"></i>
+                            <h4>Delete Medicine</h4>
+                            <p class="text-muted">Are you sure you want to delete this medicine?</p>
+                        </div>
+
+                        <!-- Medicine Details -->
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h6><strong>{{ medicine.name }}</strong></h6>
+                                <p class="text-muted mb-2">{{ medicine.generic_name }}</p>
+                                
+                                <div class="row">
+                                    <div class="col-6">
+                                        <small class="text-muted">Category:</small><br>
+                                        <strong>{{ medicine.category }}</strong>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Current Stock:</small><br>
+                                        <strong>{{ medicine.quantity }}</strong>
+                                    </div>
+                                </div>
+                                
+                                <div class="row mt-2">
+                                    <div class="col-6">
+                                        <small class="text-muted">Unit Price:</small><br>
+                                        <strong>Rs. {{ medicine.unit_price }}</strong>
+                                    </div>
+                                    <div class="col-6">
+                                        <small class="text-muted">Total Value:</small><br>
+                                        <strong>Rs. {% widthratio medicine.quantity 1 medicine.unit_price %}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Warning Message -->
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Warning:</strong> This action cannot be undone. Deleting this medicine will:
+                            <ul class="mt-2 mb-0">
+                                <li>Remove it from inventory permanently</li>
+                                <li>Affect historical sales and purchase records</li>
+                                <li>Remove all associated data</li>
+                            </ul>
+                        </div>
+                      
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'medicine_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger" id="deleteButton" >
+                                <i class="fas fa-trash me-2"></i>Delete Medicine
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('deleteForm').addEventListener('submit', function(e) {
+});
+</script>
+{% endblock %}
